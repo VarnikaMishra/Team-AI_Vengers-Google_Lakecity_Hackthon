@@ -4,11 +4,11 @@ from PyPDF2 import PdfReader
 from fpdf import FPDF
 import io
 
-# --- 1. CONFIG (Must be first line of code) ---
+# 1. CONFIG 
 st.set_page_config(page_title="Vantage Juris AI")
-# AIzaSyCF4LhAaaUgh-svf9fX3bREnUJjHJ1qSVY
+
 # API Setup
-API_KEY = "AIzaSyAO3QZChIHgOp8t9n5eqWZVowNfAZYUplI" 
+API_KEY = "YOUR_API_KEY_HERE" 
 genai.configure(api_key=API_KEY)
 model = genai.GenerativeModel('gemini-2.5-flash')
 
@@ -16,7 +16,7 @@ model = genai.GenerativeModel('gemini-2.5-flash')
 if "biz_chat" not in st.session_state:
     st.session_state.biz_chat = []
 
-# --- 2. HELPERS ---
+# 2. HELPERS 
 def extract_text(file):
     try:
         reader = PdfReader(file)
@@ -25,7 +25,7 @@ def extract_text(file):
         return ""
 
 def get_pdf_bytes(content):
-    # Fixed for fpdf2 - no .encode() needed
+    
     pdf = FPDF()
     pdf.add_page()
     pdf.set_font("Arial", size=12)
@@ -33,19 +33,15 @@ def get_pdf_bytes(content):
     pdf.multi_cell(0, 10, txt=clean_text)
     return bytes(pdf.output())
 
-# --- 3. SIDEBAR NAVIGATION ---
+# 3. SIDEBAR NAVIGATION 
 st.sidebar.title("🛡️ Vantage Juris AI")
 choice = st.sidebar.selectbox("Select Module", ["🏠 Home Hub", "⚖️ Legal Handler", "🤝 Business Guardian"])
 
-# --- 4. PAGES ---
-# if choice == "🏠 Home Hub":
-#     st.title("🛡️ Vantage Juris AI")
-#     st.write("Welcome! Use the sidebar to select your module.")
+#  4. PAGES 
 if choice == "🏠 Home Hub":
     # Logo Integration
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        # Assumes the file is saved as 'logo.png' in the same directory
         try:
             st.image("logo.png", use_container_width=True)
         except Exception:
@@ -66,7 +62,6 @@ elif choice == "⚖️ Legal Handler":
     st.title("⚖️ Legal Handler")
     st.markdown("### *Advanced Precedent Scouting & Victory Architecture*")
     
-    # Mode selection and Jurisdiction from Model 1
     mode = st.radio("Select Legal Mode", ["🔍 Precedent Scout", "🏛️ Victory Architect"], horizontal=True)
     jurisdiction = st.selectbox("Jurisdiction", ["India", "USA", "UK"])
 
@@ -74,7 +69,6 @@ elif choice == "⚖️ Legal Handler":
         st.subheader("Landmark Case Analysis")
         up = st.file_uploader("Upload Past Judgment (PDF)", type="pdf", key="scout_upload")
         
-        # Using Model 2's chat_input style
         q = st.chat_input("Ask about the judgment...")
         
         if q and up:
@@ -83,7 +77,6 @@ elif choice == "⚖️ Legal Handler":
                 prompt = f"System: Acting as {jurisdiction} Legal Expert. Analyze this judgment. Context: {context}. User: {q}"
                 res = model.generate_content(prompt).text
                 st.markdown(res)
-                # Model 2's Download Feature
                 st.download_button("📥 Download Analysis", get_pdf_bytes(res), "Legal_Analysis.pdf")
 
     else: # Victory Architect Mode
@@ -120,7 +113,7 @@ elif choice == "⚖️ Legal Handler":
                     """
                     full_text = model.generate_content(eval_prompt).text
                     
-                    # --- STRATEGY DASHBOARD (Model 1 Logic) ---
+                    # STRATEGY DASHBOARD 
                     st.divider()
                     st.header("🛡️ Victory Strategy Dashboard")
                     t1, t2, t3, t4 = st.tabs(["🎤 The Pitch", "⚔️ Battle Table", "⚖️ Legal Articles", "🔍 Evidence Audit"])
@@ -191,4 +184,5 @@ elif choice == "🤝 Business Guardian":
         if st.button("Get Risk Score") and s_up:
             res = model.generate_content(f"Score safety 1-10 for: {extract_text(s_up)}").text
             st.metric("Safety Score", f"{res[:2].strip()}/10")
+
             st.write(res)
